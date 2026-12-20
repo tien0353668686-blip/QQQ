@@ -1,0 +1,28 @@
+name: Build LAPTOP MASTER ONE for Windows
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main, master ]
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 8
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+
+      - name: Publish Windows x64
+        run: dotnet publish "LAPTOP_MASTER_ONE/APP/Falco.App.csproj" -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -o publish
+
+      - name: Upload application
+        uses: actions/upload-artifact@v4
+        with:
+          name: LAPTOP-MASTER-ONE-Windows-x64
+          path: publish/
+          if-no-files-found: error
